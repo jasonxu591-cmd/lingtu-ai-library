@@ -4,22 +4,32 @@ import { shelves } from "./catalog.mjs";
 export default defineConfig({
   title: "灵途 AI 图书馆",
   lang: "zh-CN",
-  description: "浏览灵途 AI 产品教程，下载创作素材和网页模板，体验交互案例。",
+  description: "按产品浏览灵途 AI 系列教程与配套素材。",
   base: process.env.SITE_BASE || "/",
   themeConfig: {
     nav: [
-      { text: "书架", link: "/" },
-      ...shelves.map((s) => ({
-        text: s.text,
-        link: s.items[0].link,
-        activeMatch: "^/" + s.path + "/",
-      })),
+      { text: "产品书架", link: "/" },
+      ...(shelves.length > 1
+        ? shelves.map((s) => ({ text: s.name, link: "/#" + s.id }))
+        : []),
     ],
-    sidebar: shelves.map(({ text, items }) => ({ text, items })),
+    sidebar: Object.fromEntries(
+      shelves.flatMap((s) =>
+        s.books.flatMap((book) =>
+          book.chapters.map(({ link }) => [
+            link,
+            [
+              { text: s.name, link: "/#" + s.id },
+              { text: book.title, items: book.chapters },
+            ],
+          ]),
+        ),
+      ),
+    ),
     outline: { label: "本页目录" },
     sidebarMenuLabel: "馆藏目录",
     returnToTopLabel: "回到顶部",
-    docFooter: { prev: "上一篇", next: "下一篇" },
+    docFooter: { prev: "上一章", next: "下一章" },
     darkModeSwitchLabel: "外观",
     search: {
       provider: "local",

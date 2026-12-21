@@ -1,20 +1,34 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, globSync } from "node:fs";
 import { shelves } from "../docs/.vitepress/catalog.mjs";
 
-const seen = new Set();
-for (const shelf of shelves) {
-  test(shelf.text, () => {
-    assert.ok(shelf.items.length);
-    for (const { link, text } of shelf.items) {
-      assert.ok(!seen.has(link), link);
-      seen.add(link);
-      const source = readFileSync("docs" + link + ".md", "utf8");
-      assert.equal(source.split("\n")[0], "# " + text);
-      for (const [, path] of source.matchAll(/withBase\('([^']+)'\)/g)) {
-        assert.ok(existsSync("docs/public" + path), path);
-      }
+test("产品书架有唯一标识，每本书都有章节", () => {
+  assert.equal(new Set(shelves.map((s) => s.id)).size, shelves.length);
+  for (const shelf of shelves) {
+    assert.ok(shelf.books.length, shelf.name);
+    for (const book of shelf.books) assert.ok(book.chapters.length, book.title);
+  }
+});
+
+test("每篇正文只收录一次，标题与下载文件有效", () => {
+  const seen = new Set();
+  for (const { text, link } of shelves.flatMap((s) =>
+    s.books.flatMap((b) => b.chapters),
+  )) {
+    const file = "docs" + link + ".md";
+    assert.ok(!seen.has(file), file);
+    seen.add(file);
+    const source = readFileSync(file, "utf8");
+    assert.equal(source.split("\n")[0], "# " + text);
+    for (const [, path] of source.matchAll(/withBase\(['"]([^'"]+)['"]\)/g)) {
+      assert.ok(existsSync("docs/public" + path), path);
     }
-  });
-}
+  }
+  assert.deepEqual(
+    seen,
+    new Set(
+      globSync("docs/**/*.md").filter((file) => file !== "docs/index.md"),
+    ),
+  );
+});

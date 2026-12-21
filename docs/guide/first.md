@@ -4,7 +4,7 @@
 
 ## 先在本地试读
 
-打开[单页模板](/templates/manual)，下载文件并双击预览。用文本编辑器将标题和步骤换成自己的内容，按 UTF-8 保存，保留 .html 后缀。刷新浏览器，确认中文显示正常。
+<a :href="withBase('/templates/handbook.html')" download="index.html">下载 HTML 模板</a>，双击预览。用文本编辑器将标题和步骤换成自己的内容，按 UTF-8 保存，保留 .html 后缀。刷新浏览器，确认中文显示正常。
 
 ## 生成分享链接
 
@@ -19,3 +19,7 @@
 :::
 
 如果页面需要引用本地图片，继续阅读[多文件打包指南](./zip)。
+
+<script setup>
+import { withBase } from 'vitepress'
+</script>

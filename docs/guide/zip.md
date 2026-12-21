@@ -4,7 +4,7 @@
 
 ## 整理文件
 
-将首页命名为 index.html。下载[几何封面](/resources/cover)，放进同级的 images 文件夹。
+将首页命名为 index.html。<a :href="withBase('/assets/cover.svg')" download="cover.svg">下载示例封面</a>，放进同级的 images 文件夹。
 
 ```text
 index.html
@@ -27,3 +27,7 @@ images/
 ## 上传 ZIP
 
 在[网页发布](https://link2.cn/t/web-publish)选择压缩包。已有分享链接时可以[更新原网页](./update)。
+
+<script setup>
+import { withBase } from 'vitepress'
+</script>
