@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>网页发布前自检</title>
+  <style>
+    body {
+      max-width: 540px;
+      margin: auto;
+      padding: 16px;
+      font: 16px/1.6 sans-serif;
+      color: #0d1321;
+      background: #f5f6fa;
+    }
+    label {
+      display: block;
+      padding: 12px 0;
+    }
+    input {
+      accent-color: #6a5cff;
+      margin-right: 10px;
+    }
+    button {
+      background: #5846e5;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 20px;
+      margin-left: 20px;
+    }
+  </style>
+  <form>
+    <label><input type="checkbox" />首页能打开，中文显示正常</label>
+    <label><input type="checkbox" />图片齐全，链接可访问</label>
+    <label><input type="checkbox" />手机能读完，无需左右拖动</label>
+    <label><input type="checkbox" />已移除隐私信息并核对素材授权</label>
+    <output>已检查 0 / 4</output><button type="reset">重置</button>
+  </form>
+  <script>
+    const form = document.querySelector("form");
+    function update() {
+      const n = form.querySelectorAll(":checked").length;
+      form.querySelector("output").value =
+        n === 4 ? "全部检查完成" : "已检查 " + n + " / 4";
+    }
+    form.onchange = update;
+    form.onreset = () => setTimeout(update);
+    update();
+  </script>
+</html>
