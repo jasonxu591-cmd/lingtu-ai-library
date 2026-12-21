@@ -16,46 +16,31 @@ import { shelves } from "../catalog.mjs";
     >
       <h2>{{ shelf.name }}</h2>
       <div class="shelf">
-        <article v-for="book in shelf.books" :key="book.title">
-          <a
-            class="cover"
-            :href="withBase(book.chapters[0].link)"
-            :aria-label="'开始阅读《' + book.title + '》'"
-          >
-            <small>{{ shelf.name }}</small>
-            <strong>{{ book.title }}</strong>
+        <div class="folder" v-for="folder in shelf.folders" :key="folder.id">
+          <h3>
             <svg
-              viewBox="0 0 160 120"
+              viewBox="0 0 24 24"
+              width="22"
+              height="22"
               fill="none"
               stroke="currentColor"
-              stroke-width="1.4"
+              stroke-linejoin="round"
+              stroke-width="1.7"
               aria-hidden="true"
             >
-              <ellipse
-                v-for="n in 12"
-                :key="n"
-                cx="80"
-                cy="60"
-                rx="53"
-                ry="21"
-                :transform="'rotate(' + 15 * n + ' 80 60)'"
+              <path
+                d="M2 18V6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"
               />
             </svg>
-          </a>
-          <div class="contents">
-            <small>{{ book.type }}　/　共 {{ book.chapters.length }} 章</small>
-            <h3>{{ book.title }}</h3>
-            <p>{{ book.summary }}</p>
-            <ol>
-              <li v-for="(chapter, i) in book.chapters" :key="chapter.link">
-                <a :href="withBase(chapter.link)"
-                  ><span>{{ String(i + 1).padStart(2, "0") }}</span
-                  >{{ chapter.text }}<span aria-hidden="true">→</span></a
-                >
-              </li>
-            </ol>
-          </div>
-        </article>
+            {{ folder.name }}
+          </h3>
+          <a
+            v-for="book in folder.books"
+            :key="book.title"
+            :href="withBase(book.chapters[0].link)"
+            >{{ book.title }}</a
+          >
+        </div>
       </div>
     </section>
   </main>

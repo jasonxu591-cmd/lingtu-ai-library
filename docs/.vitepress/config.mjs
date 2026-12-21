@@ -15,15 +15,17 @@ export default defineConfig({
     ],
     sidebar: Object.fromEntries(
       shelves.flatMap((s) =>
-        s.books.flatMap((book) =>
-          book.chapters.map(({ link }) => [
-            link,
-            [
-              { text: s.name, link: "/#" + s.id },
-              { text: book.title, items: book.chapters },
-            ],
-          ]),
-        ),
+        s.folders
+          .flatMap((folder) => folder.books)
+          .flatMap((book) =>
+            book.chapters.map(({ link }) => [
+              link,
+              [
+                { text: s.name, link: "/#" + s.id },
+                { text: book.title, items: book.chapters },
+              ],
+            ]),
+          ),
       ),
     ),
     outline: { label: "本页目录" },
@@ -31,29 +33,31 @@ export default defineConfig({
     returnToTopLabel: "回到顶部",
     docFooter: { prev: "上一章", next: "下一章" },
     darkModeSwitchLabel: "外观",
-    search: {
-      provider: "local",
-      options: {
-        miniSearch: {
+    search: shelves.some((s) => s.folders.some((f) => f.books.length))
+      ? {
+          provider: "local",
           options: {
-            tokenize: (str) =>
-              str.toLowerCase().match(/[\u3400-\u9fff]|[a-z0-9]+/g) || [],
-          },
-          searchOptions: { combineWith: "AND" },
-        },
-        translations: {
-          button: { buttonText: "搜索馆藏", buttonAriaLabel: "搜索馆藏" },
-          modal: {
-            noResultsText: "没有找到相关馆藏",
-            resetButtonTitle: "清空搜索",
-            footer: {
-              selectText: "选择",
-              navigateText: "切换",
-              closeText: "关闭",
+            miniSearch: {
+              options: {
+                tokenize: (str) =>
+                  str.toLowerCase().match(/[\u3400-\u9fff]|[a-z0-9]+/g) || [],
+              },
+              searchOptions: { combineWith: "AND" },
+            },
+            translations: {
+              button: { buttonText: "搜索馆藏", buttonAriaLabel: "搜索馆藏" },
+              modal: {
+                noResultsText: "没有找到相关馆藏",
+                resetButtonTitle: "清空搜索",
+                footer: {
+                  selectText: "选择",
+                  navigateText: "切换",
+                  closeText: "关闭",
+                },
+              },
             },
           },
-        },
-      },
-    },
+        }
+      : undefined,
   },
 });

@@ -6,15 +6,19 @@ import { shelves } from "../docs/.vitepress/catalog.mjs";
 test("产品书架有唯一标识，每本书都有章节", () => {
   assert.equal(new Set(shelves.map((s) => s.id)).size, shelves.length);
   for (const shelf of shelves) {
-    assert.ok(shelf.books.length, shelf.name);
-    for (const book of shelf.books) assert.ok(book.chapters.length, book.title);
+    assert.ok(shelf.folders.length);
+    for (const folder of shelf.folders) {
+      assert.ok(existsSync("docs/" + shelf.id + "/" + folder.id), folder.name);
+      for (const book of folder.books)
+        assert.ok(book.chapters.length, book.title);
+    }
   }
 });
 
 test("每篇正文只收录一次，标题与下载文件有效", () => {
   const seen = new Set();
   for (const { text, link } of shelves.flatMap((s) =>
-    s.books.flatMap((b) => b.chapters),
+    s.folders.flatMap((f) => f.books).flatMap((b) => b.chapters),
   )) {
     const file = "docs" + link + ".md";
     assert.ok(!seen.has(file), file);
